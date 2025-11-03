@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRA Assessment Tool - Comprehensive AI & Compliance Assessment</title>
+    <meta name="description" content="Comprehensive compliance assessment tool for HIPAA, GDPR, CRA, AI GRC, California/Texas/Colorado AI laws, IEEE EAD, OWASP LLM, and more. 19 frameworks, 562+ assessment items.">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #0dcaf0;
+            --purple-color: #6f42c1;
+        }
+        
+        body { 
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #0d6efd 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .framework-card { 
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .framework-card:hover { 
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .framework-card .card-body {
+            padding: 2rem;
+        }
+        
+        .framework-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .assessment-item { 
+            border: none;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            padding: 1.5rem;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .assessment-item:hover { 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .progress-circle { 
+            width: 80px; 
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+        }
+        
+        .badge-critical { background: linear-gradient(45deg, var(--danger-color), #e85d75); }
+        .badge-high { background: linear-gradient(45deg, var(--warning-color), #ffda6a); }
+        .badge-medium { background: linear-gradient(45deg, var(--info-color), #6edff6); }
+        .badge-low { background: linear-gradient(45deg, var(--success-color), #20c997); }
+        .badge-purple { background: linear-gradient(45deg, var(--purple-color), #9f7aea); }
+        
+        .hidden { display: none !important; }
+        
+        .completion-actions-card {
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+            border: 2px solid #28a745;
+            box-shadow: 0 8px 30px rgba(40, 167, 69, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Authentication Styles */
+        .user-dropdown {
+            transition: all 0.3s ease;
+        }
+
+        .user-dropdown .nav-link {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 8px 16px;
+            margin-left: 8px;
+        }
+
+        .user-dropdown .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            border-radius: 12px;
+        }
+
+        .dropdown-item {
+            padding: 8px 20px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        #loginModal .modal-content {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        #loginModal .modal-header {
+            border-radius: 15px 15px 0 0;
+            border-bottom: none;
+        }
+
+        .btn-demo {
+            transition: all 0.3s ease;
+        }
+
+        .btn-demo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        #loadingSpinner { 
+            position: fixed; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            z-index: 9999;
+            background: rgba(255,255,255,0.95);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .btn-custom {
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .results-summary {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .compliance-status {
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        
+        .status-compliant {
+            background: linear-gradient(45deg, var(--success-color), #20c997);
+            color: white;
+        }
+        
+        .status-warning {
+            background: linear-gradient(45deg, var(--warning-color), #ffda6a);
+            color: #212529;
+        }
+        
+        .status-danger {
+            background: linear-gradient(45deg, var(--danger-color), #e85d75);
+            color: white;
+        }
+        
+        .section-header {
+            background: linear-gradient(135deg, var(--primary-color), #0d6efd);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .framework-card .card-body {
+                padding: 1rem;
+            }
+            
+            .framework-icon {
+                font-size: 2rem;
+            }
+            
+            .assessment-item {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="text-center">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 h5">Loading Assessment Data...</p>
+        <p class="text-muted">Preparing 562+ compliance items across 19 frameworks</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#" onclick="showDashboard()">
+                <i class="fas fa-shield-alt me-2"></i>
+                <span class="fw-bold">CRA Assessment Tool</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="#" onclick="showDashboard()">
+                        <i class="fas fa-home me-1"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="#about" onclick="showAbout()">
+                        <i class="fas fa-info-circle me-1"></i> About
+                    </a>
+                    <li class="nav-item dropdown user-dropdown hidden" id="userDropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span id="currentUserName">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <h6 class="dropdown-header">
+                                    <i class="fas fa-user me-1"></i>Current User
+                                </h6>
+                            </li>
+                            <li><span class="dropdown-item-text" id="currentUserEmail">user@example.com</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="#" onclick="showLogoutModal()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="loginModalLabel">
+                        <i class="fas fa-user-shield me-2"></i>CRA Assessment Tool - Login
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" class="form-control" id="username" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                <input type="password" class="form-control" id="password" required>
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword()">
+                                    <i class="fas fa-eye" id="toggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="mt-4">
+                        <h6 class="text-muted mb-3">Demo Accounts:</h6>
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <button class="btn btn-outline-primary btn-sm w-100 mb-2" onclick="loginDemo('admin', 'admin123')">
+                                    <i class="fas fa-user-cog me-1"></i>Admin (admin/admin123)
+                                </button>
+                                <button class="btn btn-outline-success btn-sm w-100 mb-2" onclick="loginDemo('analyst', 'analyst123')">
+                                    <i class="fas fa-user-tie me-1"></i>Analyst (analyst/analyst123)
+                                </button>
+                                <button class="btn btn-outline-info btn-sm w-100" onclick="loginDemo('auditor', 'auditor123')">
+                                    <i class="fas fa-user-check me-1"></i>Auditor (auditor/auditor123)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-sign-out-alt me-2"></i>Confirm Logout
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to logout? Any unsaved progress will be lost.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning" onclick="confirmLogout()">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Dashboard View -->
+        <div id="dashboardView">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="text-center">
+                        <h1 class="display-4 fw-bold text-primary mb-3">
+                            <i class="fas fa-shield-alt me-3"></i>
+                            Compliance & Risk Assessment Tool
+                        </h1>
+                        <p class="lead text-muted mb-4">
+                            Comprehensive assessment across 19 frameworks with 562+ compliance items including latest AI legislation
+                        </p>
+                        <div class="row text-center">
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="h2 text-primary fw-bold" id="totalFrameworks">19</div>
+                                <div class="text-muted">Frameworks</div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="h2 text-success fw-bold" id="totalItems">562</div>
+                                <div class="text-muted">Assessment Items</div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="h2 text-info fw-bold" id="completedAssessments">0</div>
+                                <div class="text-muted">Completed</div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="h2 text-warning fw-bold" id="savedProgress">0</div>
+                                <div class="text-muted">In Progress</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Catalogue Upload Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-database me-2 text-info"></i>
+                                Smart Compliance Recommendations
+                            </h5>
+                            <p class="text-muted mb-3">Upload your data catalogue to get personalized compliance framework recommendations based on your data characteristics.</p>
+                            
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <input type="file" class="form-control" id="dataCatalogueUpload" 
+                                           accept=".csv,.json,.xlsx,.xls" 
+                                           onchange="handleDataCatalogueUpload(this)">
+                                    <small class="form-text text-muted">
+                                        Upload CSV, JSON, or Excel file with data description, region, classification, etc.
+                                    </small>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-info w-100" onclick="showDataCatalogueTemplate()">
+                                        <i class="fas fa-file-download me-2"></i>
+                                        Download Template
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div id="dataCatalogueResults" class="mt-3 hidden">
+                                <!-- Analysis results will appear here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="h3 mb-4">
+                        <i class="fas fa-list-check me-2"></i>
+                        Select Assessment Framework
+                    </h2>
+                </div>
+            </div>
+
+            <div class="row" id="frameworksContainer">
+                <!-- Frameworks will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Assessment View -->
+        <div id="assessmentView" class="hidden">
+            <div class="row mb-4">
+                <div class="col-lg-8">
+                    <button class="btn btn-outline-primary btn-custom mb-3" onclick="showDashboard()">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </button>
+                    <h2 id="assessmentTitle" class="h3 mb-3"></h2>
+                    <p id="assessmentDescription" class="text-muted mb-4"></p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <div class="progress-circle mx-auto mb-3 bg-primary" id="progressCircle">
+                                0%
+                            </div>
+                            <h5>Progress</h5>
+                            <p class="text-muted mb-0">
+                                <span id="currentQuestion">0</span> of <span id="totalQuestions">0</span> completed
+                            </p>
+                            <button class="btn btn-success btn-custom mt-3" id="viewResultsBtn" onclick="showResults()" style="display: none;">
+                                <i class="fas fa-chart-line me-2"></i>View Results
+                            </button>
+                            <!-- Temporary test button for debugging -->
+                            <button class="btn btn-warning btn-sm mt-2" onclick="testCompletionActions()" title="Test completion actions">
+                                <i class="fas fa-bug me-1"></i>Test Complete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="assessmentContent">
+                <!-- Assessment questions will be loaded here -->
+            </div>
+            
+            <!-- Assessment Completion Actions -->
+            <div id="assessmentCompletionActions" class="hidden">
+                <div class="card mt-4 mb-4 completion-actions-card">
+                    <div class="card-body text-center">
+                        <h4 class="text-success mb-3">
+                            <i class="fas fa-check-circle me-2"></i>🎉 Assessment Complete!
+                        </h4>
+                        <p class="text-muted mb-4">All questions have been answered. What would you like to do next?</p>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <button class="btn btn-success btn-custom w-100" onclick="showResults()">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    View Results
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-primary btn-custom w-100" onclick="saveAssessment()">
+                                    <i class="fas fa-save me-2"></i>
+                                    Save Assessment
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-info btn-custom w-100" onclick="exportToCSV()">
+                                    <i class="fas fa-download me-2"></i>
+                                    Export to CSV
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-secondary btn-custom w-100" onclick="startNewAssessment(currentFramework)">
+                                    <i class="fas fa-redo me-2"></i>
+                                    Start New
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results View -->
+        <div id="resultsView" class="hidden">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <button class="btn btn-outline-primary btn-custom mb-3" onclick="showDashboard()">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </button>
+                    <h2 class="h3 mb-4">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Assessment Results
+                    </h2>
+                </div>
+            </div>
+
+            <div class="results-summary" id="resultsContent">
+                <!-- Results will be displayed here -->
+            </div>
+        </div>
+
+        <!-- About View -->
+        <div id="aboutView" class="hidden">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <button class="btn btn-outline-primary btn-custom mb-3" onclick="showDashboard()">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </button>
+                    <h2 class="h3 mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        About CRA Assessment Tool
+                    </h2>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-shield-alt text-primary me-2"></i>
+                                Comprehensive Compliance Assessment
+                            </h5>
+                            <p class="card-text">
+                                This tool provides comprehensive compliance assessments across multiple frameworks including:
+                            </p>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="text-primary">Core Compliance Frameworks</h6>
+                                    <ul class="list-unstyled">
+                                        <li><i class="fas fa-check text-success me-2"></i>AI Governance, Risk & Compliance (AI GRC)</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>EU Cyber Resilience Act (CRA)</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>EU AI Act</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>GDPR</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>HIPAA</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>ISO 42001 AI Management</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>NIST AI Risk Management</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>PCI DSS</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>Responsible AI Framework</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>SOC 2 Type II</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-danger">🚀 NEW: AI Frameworks & Legislation</h6>
+                                    <ul class="list-unstyled">
+                                        <li><i class="fas fa-star text-warning me-2"></i>ISO/IEC 42001:2023 AIMS</li>
+                                        <li><i class="fas fa-star text-warning me-2"></i>IEEE Ethically Aligned Design</li>
+                                        <li><i class="fas fa-star text-warning me-2"></i>OWASP LLM Cybersecurity</li>
+                                        <li><i class="fas fa-star text-warning me-2"></i>IBM AI Governance Framework</li>
+                                        <li><i class="fas fa-star text-warning me-2"></i>US Federal AI Executive Orders</li>
+                                        <li><i class="fas fa-star text-warning me-2"></i>California AI Transparency Act</li>
+                                        <li><i class="fas fa-star text-warning me-2"></i>Colorado AI Protection Act</li>
+                                        <li><i class="fas fa-star text-warning me-2"></i>Texas AI Governance Act</li>
+                                        <li><i class="fas fa-star text-warning me-2"></i>NIST Generative AI Profile</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-rocket text-warning me-2"></i>
+                                Features
+                            </h5>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-star text-warning me-2"></i>562+ Assessment Items</li>
+                                <li><i class="fas fa-star text-warning me-2"></i>19 Compliance Frameworks</li>
+                                <li><i class="fas fa-star text-warning me-2"></i>9 NEW AI Frameworks</li>
+                                <li><i class="fas fa-star text-warning me-2"></i>Latest AI Legislation Coverage</li>
+                                <li><i class="fas fa-star text-warning me-2"></i>Evidence Upload Capability</li>
+                                <li><i class="fas fa-star text-warning me-2"></i>Progress Tracking</li>
+                                <li><i class="fas fa-star text-warning me-2"></i>Detailed Results</li>
+                                <li><i class="fas fa-star text-warning me-2"></i>Local Storage</li>
+                                <li><i class="fas fa-star text-warning me-2"></i>Mobile Responsive</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Assessment Data -->
+    <script src="data.js"></script>
+    
+    <!-- Main Application Script -->
+    <script>
+        // Global Variables
+        let currentFramework = null;
+        let currentAssessment = {};
+        let assessmentResponses = {};
+        let assessmentEvidence = {};
+        let currentUser = null;
+
+        // User Authentication System
+        const USERS = {
+            'admin': { 
+                password: 'admin123', 
+                name: 'System Administrator', 
+                email: 'admin@company.com',
+                role: 'Administrator'
+            },
+            'analyst': { 
+                password: 'analyst123', 
+                name: 'Compliance Analyst', 
+                email: 'analyst@company.com',
+                role: 'Analyst'
+            },
+            'auditor': { 
+                password: 'auditor123', 
+                name: 'Internal Auditor', 
+                email: 'auditor@company.com',
+                role: 'Auditor'
+            }
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                checkAuthentication();
+            }, 1000);
+        });
+
+        function checkAuthentication() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                try {
+                    currentUser = JSON.parse(savedUser);
+                    if (USERS[currentUser.username]) {
+                        // User is authenticated, show main app
+                        showMainApplication();
+                    } else {
+                        // Invalid user data, show login
+                        showLoginModal();
+                    }
+                } catch (e) {
+                    // Corrupted data, show login
+                    showLoginModal();
+                }
+            } else {
+                // No user data, show login
+                showLoginModal();
+            }
+        }
+
+        function showLoginModal() {
+            const modal = new bootstrap.Modal(document.getElementById('loginModal'));
+            modal.show();
+            
+            // Hide main content
+            document.querySelector('.container').style.display = 'none';
+            
+            // Hide user dropdown
+            document.getElementById('userDropdown').classList.add('hidden');
+        }
+
+        function showMainApplication() {
+            // Hide login modal if visible
+            const loginModal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+            if (loginModal) {
+                loginModal.hide();
+            }
+            
+            // Show main content
+            document.querySelector('.container').style.display = 'block';
+            
+            // Update user interface
+            updateUserInterface();
+            
+            // Initialize the main application
+            initializeApp();
+        }
+
+        function updateUserInterface() {
+            if (currentUser) {
+                document.getElementById('currentUserName').textContent = currentUser.name;
+                document.getElementById('currentUserEmail').textContent = currentUser.email;
+                document.getElementById('userDropdown').classList.remove('hidden');
+            }
+        }
+
+        function loginDemo(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+            authenticateUser();
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'fas fa-eye';
+            }
+        }
+
+        function authenticateUser() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                alert('Please enter both username and password.');
+                return;
+            }
+
+            const user = USERS[username];
+            if (user && user.password === password) {
+                // Successful login
+                currentUser = {
+                    username: username,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    loginTime: new Date().toISOString()
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showMainApplication();
+                
+                // Show welcome message
+                setTimeout(() => {
+                    alert(`Welcome ${user.name}!\n\nRole: ${user.role}\nYou now have your own private assessment environment.\n\nAll your assessments and data will be saved separately from other users.`);
+                }, 500);
+                
+            } else {
+                // Failed login
+                alert('Invalid username or password. Please try again.');
+                document.getElementById('password').value = '';
+                document.getElementById('username').focus();
+            }
+        }
+
+        function showLogoutModal() {
+            const modal = new bootstrap.Modal(document.getElementById('logoutModal'));
+            modal.show();
+        }
+
+        function confirmLogout() {
+            // Clear current user
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            
+            // Hide main content
+            document.querySelector('.container').style.display = 'none';
+            
+            // Hide user dropdown
+            document.getElementById('userDropdown').classList.add('hidden');
+            
+            // Show login modal
+            showLoginModal();
+            
+            // Hide logout modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('logoutModal'));
+            if (modal) {
+                modal.hide();
+            }
+        }
+
+        function getUserPrefix() {
+            return currentUser ? `user_${currentUser.username}_` : '';
+        }
+
+        function initializeApp() {
+            loadFrameworks();
+            loadSavedProgress();
+            updateDashboardStats();
+        }
+
+        // Login Form Event Listener
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            authenticateUser();
+        });
+
+        function loadFrameworks() {
+            const container = document.getElementById('frameworksContainer');
+            container.innerHTML = '';
+
+            window.assessmentData.frameworks.forEach(framework => {
+                const items = window.assessmentHelpers.getItemsByFramework(framework.code);
+                const progress = getSavedProgress(framework.code);
+                const progressPercent = progress ? Math.round((Object.keys(progress).length / items.length) * 100) : 0;
+
+                const card = document.createElement('div');
+                card.className = 'col-lg-4 col-md-6 mb-4';
+                card.innerHTML = `
+                    <div class="framework-card card h-100" onclick="startAssessment('${framework.code}')">
+                        <div class="card-body text-center">
+                            <i class="${framework.icon} framework-icon text-${framework.color_class}"></i>
+                            <h5 class="card-title">${framework.name}</h5>
+                            <p class="card-text text-muted">${framework.description}</p>
+                            <div class="mt-3">
+                                <span class="badge bg-${framework.color_class} me-2">${items.length} items</span>
+                                ${progressPercent > 0 ? `<span class="badge bg-warning">${progressPercent}% complete</span>` : ''}
+                            </div>
+                            ${progressPercent === 100 ? 
+                                `<div class="mt-3">
+                                    <button class="btn btn-success btn-custom me-2 mb-2" onclick="event.stopPropagation(); showFrameworkResults('${framework.code}')">
+                                        <i class="fas fa-chart-line me-2"></i>View Results
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-custom mb-2" onclick="event.stopPropagation(); startNewAssessment('${framework.code}')">
+                                        <i class="fas fa-redo me-2"></i>Start New Assessment
+                                    </button>
+                                </div>` : 
+                                `<button class="btn btn-primary btn-custom mt-3">
+                                    <i class="fas fa-play me-2"></i>${progressPercent > 0 ? 'Continue' : 'Start'} Assessment
+                                </button>`
+                            }
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function startAssessment(frameworkCode) {
+            currentFramework = frameworkCode;
+            const framework = window.assessmentData.frameworks.find(f => f.code === frameworkCode);
+            const items = window.assessmentHelpers.getItemsByFramework(frameworkCode);
+
+            document.getElementById('assessmentTitle').textContent = framework.name;
+            document.getElementById('assessmentDescription').textContent = framework.description;
+            document.getElementById('totalQuestions').textContent = items.length;
+
+            // Load saved responses and evidence
+            assessmentResponses = getSavedProgress(frameworkCode) || {};
+            assessmentEvidence = getSavedEvidence(frameworkCode) || {};
+
+            // Always hide completion actions initially
+            const completionActions = document.getElementById('assessmentCompletionActions');
+            if (completionActions) {
+                completionActions.classList.add('hidden');
+                completionActions.style.display = 'none';
+            }
+            document.getElementById('viewResultsBtn').style.display = 'none';
+
+            renderAssessmentQuestions(items);
+            updateProgress();
+            showView('assessmentView');
+            
+            // Double-check completion status after everything loads
+            setTimeout(() => {
+                checkAssessmentCompletion();
+            }, 500);
+        }
+
+        // Test function to manually show completion actions (for debugging)
+        function testCompletionActions() {
+            const completionActions = document.getElementById('assessmentCompletionActions');
+            if (completionActions) {
+                completionActions.classList.remove('hidden');
+                completionActions.style.display = 'block';
+                completionActions.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                console.log('Completion actions manually triggered');
+            } else {
+                console.log('Completion actions element not found');
+            }
+        }
+
+        function renderAssessmentQuestions(items) {
+            const container = document.getElementById('assessmentContent');
+            container.innerHTML = '';
+
+            let currentSection = '';
+
+            items.forEach((item, index) => {
+                if (item.section !== currentSection) {
+                    currentSection = item.section;
+                    const sectionHeader = document.createElement('div');
+                    sectionHeader.className = 'section-header';
+                    sectionHeader.innerHTML = `
+                        <h4 class="mb-0">
+                            <i class="fas fa-folder me-2"></i>
+                            ${item.section}
+                        </h4>
+                    `;
+                    container.appendChild(sectionHeader);
+                }
+
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'assessment-item';
+                questionDiv.innerHTML = `
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h6 class="fw-bold text-primary mb-2">Question ${index + 1}</h6>
+                            <p class="mb-3">${item.item_text}</p>
+                            ${item.help_text ? `<small class="text-muted"><i class="fas fa-info-circle me-1"></i>${item.help_text}</small>` : ''}
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="mt-3">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="q${item.id}" value="yes" 
+                                           ${assessmentResponses[item.id] === 'yes' ? 'checked' : ''}
+                                           onchange="updateResponse(${item.id}, 'yes')">
+                                    <label class="form-check-label text-success">
+                                        <i class="fas fa-check me-1"></i>Yes / Compliant
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="q${item.id}" value="partial"
+                                           ${assessmentResponses[item.id] === 'partial' ? 'checked' : ''}
+                                           onchange="updateResponse(${item.id}, 'partial')">
+                                    <label class="form-check-label text-warning">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>Partially
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="q${item.id}" value="no"
+                                           ${assessmentResponses[item.id] === 'no' ? 'checked' : ''}
+                                           onchange="updateResponse(${item.id}, 'no')">
+                                    <label class="form-check-label text-danger">
+                                        <i class="fas fa-times me-1"></i>No / Non-Compliant
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="q${item.id}" value="not-applicable"
+                                           ${assessmentResponses[item.id] === 'not-applicable' ? 'checked' : ''}
+                                           onchange="updateResponse(${item.id}, 'not-applicable')">
+                                    <label class="form-check-label text-muted">
+                                        <i class="fas fa-minus me-1"></i>Not Applicable
+                                    </label>
+                                </div>
+                                
+                                <!-- Evidence Upload Section -->
+                                <div class="border-top pt-3">
+                                    <h6 class="text-primary mb-2">
+                                        <i class="fas fa-paperclip me-1"></i>Upload Evidence
+                                    </h6>
+                                    <input type="file" class="form-control form-control-sm mb-2" 
+                                           id="evidence_${item.id}" 
+                                           onchange="handleEvidenceUpload(${item.id}, this)"
+                                           accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.xlsx,.xls">
+                                    <div id="evidenceList_${item.id}" class="mt-2">
+                                        <!-- Uploaded evidence will appear here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+                
+                // Load existing evidence for this question
+                loadEvidenceForQuestion(item.id);
+            });
+        }
+
+        function updateResponse(itemId, response) {
+            assessmentResponses[itemId] = response;
+            saveProgress(currentFramework, assessmentResponses);
+            updateProgress();
+            
+            // Additional check for completion
+            setTimeout(() => {
+                checkAssessmentCompletion();
+            }, 100);
+        }
+
+        // Additional function to ensure completion actions are shown
+        function checkAssessmentCompletion() {
+            if (!currentFramework) return;
+            
+            const items = window.assessmentHelpers.getItemsByFramework(currentFramework);
+            const answered = Object.keys(assessmentResponses).length;
+            
+            if (answered === items.length && items.length > 0) {
+                const completionActions = document.getElementById('assessmentCompletionActions');
+                if (completionActions) {
+                    completionActions.classList.remove('hidden');
+                    completionActions.style.display = 'block';
+                    
+                    // Ensure it's visible
+                    setTimeout(() => {
+                        if (completionActions.classList.contains('hidden')) {
+                            completionActions.classList.remove('hidden');
+                        }
+                        completionActions.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 200);
+                }
+            }
+        }
+
+        function updateProgress() {
+            const items = window.assessmentHelpers.getItemsByFramework(currentFramework);
+            const answered = Object.keys(assessmentResponses).length;
+            const percent = Math.round((answered / items.length) * 100);
+
+            document.getElementById('progressCircle').textContent = percent + '%';
+            document.getElementById('currentQuestion').textContent = answered;
+
+            console.log('Progress Update:', answered, 'of', items.length, 'questions answered');
+
+            // Show completion actions when assessment is complete
+            const completionActions = document.getElementById('assessmentCompletionActions');
+            const viewResultsBtn = document.getElementById('viewResultsBtn');
+            
+            if (answered === items.length && items.length > 0) {
+                console.log('Assessment complete! Showing completion actions...');
+                if (viewResultsBtn) viewResultsBtn.style.display = 'block';
+                if (completionActions) {
+                    completionActions.classList.remove('hidden');
+                    completionActions.style.display = 'block';
+                    // Scroll to completion actions
+                    setTimeout(() => {
+                        completionActions.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300);
+                }
+            } else {
+                if (completionActions) {
+                    completionActions.classList.add('hidden');
+                    completionActions.style.display = 'none';
+                }
+                if (viewResultsBtn) viewResultsBtn.style.display = 'none';
+            }
+        }
+
+        function showResults() {
+            if (currentFramework) {
+                showFrameworkResults(currentFramework);
+            }
+        }
+
+        function showFrameworkResults(frameworkCode) {
+            const framework = window.assessmentData.frameworks.find(f => f.code === frameworkCode);
+            
+            // Get responses from current session OR localStorage
+            let responses = assessmentResponses;
+            if (!responses || Object.keys(responses).length === 0) {
+                responses = getSavedProgress(frameworkCode);
+            }
+            
+            if (!responses || Object.keys(responses).length === 0) {
+                alert('Please complete some assessment questions first.');
+                return;
+            }
+
+            console.log('Showing results for:', framework.name, 'with', Object.keys(responses).length, 'responses');
+
+            const score = window.assessmentHelpers.calculateScore(responses);
+            const status = window.assessmentHelpers.getComplianceStatus(score, frameworkCode);
+            const items = window.assessmentHelpers.getItemsByFramework(frameworkCode);
+
+            // Analyze responses
+            let yesCount = 0, partialCount = 0, noCount = 0, naCount = 0;
+            let gaps = [];
+
+            items.forEach(item => {
+                const response = responses[item.id];
+                if (response === 'yes') yesCount++;
+                else if (response === 'partial') partialCount++;
+                else if (response === 'no') {
+                    noCount++;
+                    gaps.push(item.item_text);
+                }
+                else if (response === 'not-applicable') naCount++;
+            });
+
+            const totalAnswered = Object.keys(responses).length;
+            const completionPercent = Math.round((totalAnswered / items.length) * 100);
+
+            document.getElementById('resultsContent').innerHTML = `
+                <div class="text-center mb-4">
+                    <h3 class="text-primary mb-3">
+                        <i class="${framework.icon} me-2"></i>
+                        ${framework.name}
+                    </h3>
+                    <div class="compliance-status status-${status.class}">
+                        ${status.text} - ${score}% Compliant
+                    </div>
+                    <p class="text-muted mt-2">Assessment completed: ${completionPercent}% (${totalAnswered} of ${items.length} questions)</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <button class="btn btn-primary btn-custom w-100" onclick="saveAssessment()">
+                            <i class="fas fa-save me-2"></i>Save Assessment
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-info btn-custom w-100" onclick="exportToCSV()">
+                            <i class="fas fa-download me-2"></i>Export to CSV
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-secondary btn-custom w-100" onclick="startNewAssessment('${frameworkCode}')">
+                            <i class="fas fa-redo me-2"></i>Start New Assessment
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3 col-6 text-center mb-3">
+                        <div class="h2 text-primary fw-bold">${score}%</div>
+                        <div class="text-muted">Overall Score</div>
+                    </div>
+                    <div class="col-md-3 col-6 text-center mb-3">
+                        <div class="h2 text-success fw-bold">${yesCount}</div>
+                        <div class="text-muted">Compliant</div>
+                    </div>
+                    <div class="col-md-3 col-6 text-center mb-3">
+                        <div class="h2 text-warning fw-bold">${partialCount}</div>
+                        <div class="text-muted">Partial</div>
+                    </div>
+                    <div class="col-md-3 col-6 text-center mb-3">
+                        <div class="h2 text-danger fw-bold">${noCount}</div>
+                        <div class="text-muted">Non-Compliant</div>
+                    </div>
+                </div>
+
+                ${gaps.length > 0 ? `
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                            Compliance Gaps (${gaps.length} items)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-3">The following areas require attention to achieve full compliance:</p>
+                        <ul class="list-group list-group-flush">
+                            ${gaps.slice(0, 10).map(gap => `<li class="list-group-item"><i class="fas fa-exclamation-circle text-danger me-2"></i>${gap}</li>`).join('')}
+                            ${gaps.length > 10 ? `<li class="list-group-item text-muted"><i class="fas fa-ellipsis-h me-2"></i>... and ${gaps.length - 10} more items</li>` : ''}
+                        </ul>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+
+            showView('resultsView');
+        }
+
+        // Utility Functions
+        function showView(viewId) {
+            document.querySelectorAll('[id$="View"]').forEach(view => {
+                view.classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+
+        function showDashboard() {
+            showView('dashboardView');
+            loadFrameworks(); // Refresh to show updated progress
+            updateDashboardStats();
+        }
+
+        function showAbout() {
+            showView('aboutView');
+        }
+
+        function saveProgress(frameworkCode, responses) {
+            if (!currentUser) return; // Don't save if not logged in
+            const userPrefix = getUserPrefix();
+            localStorage.setItem(`${userPrefix}assessment_${frameworkCode}`, JSON.stringify(responses));
+        }
+
+        function getSavedProgress(frameworkCode) {
+            if (!currentUser) return null; // Don't load if not logged in
+            const userPrefix = getUserPrefix();
+            const saved = localStorage.getItem(`${userPrefix}assessment_${frameworkCode}`);
+            return saved ? JSON.parse(saved) : null;
+        }
+
+        function loadSavedProgress() {
+            // This function loads all saved progress for dashboard display
+        }
+
+        function updateDashboardStats() {
+            let completed = 0;
+            let inProgress = 0;
+
+            window.assessmentData.frameworks.forEach(framework => {
+                const progress = getSavedProgress(framework.code);
+                const items = window.assessmentHelpers.getItemsByFramework(framework.code);
+                
+                if (progress) {
+                    const answered = Object.keys(progress).length;
+                    if (answered === items.length) {
+                        completed++;
+                    } else if (answered > 0) {
+                        inProgress++;
+                    }
+                }
+            });
+
+            document.getElementById('completedAssessments').textContent = completed;
+            document.getElementById('savedProgress').textContent = inProgress;
+        }
+
+        // Evidence Upload Functions
+        function handleEvidenceUpload(itemId, fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            // Check file size (limit to 5MB for browser storage)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size too large. Please select a file smaller than 5MB.');
+                fileInput.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Store evidence in memory
+                if (!assessmentEvidence[itemId]) {
+                    assessmentEvidence[itemId] = [];
+                }
+
+                const evidenceItem = {
+                    name: file.name,
+                    size: file.size,
+                    type: file.type,
+                    data: e.target.result,
+                    uploadDate: new Date().toISOString()
+                };
+
+                assessmentEvidence[itemId].push(evidenceItem);
+                saveEvidence(currentFramework, assessmentEvidence);
+                displayEvidenceForQuestion(itemId);
+                
+                // Clear the file input
+                fileInput.value = '';
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function displayEvidenceForQuestion(itemId) {
+            const evidenceContainer = document.getElementById(`evidenceList_${itemId}`);
+            if (!evidenceContainer) return;
+
+            const evidence = assessmentEvidence[itemId] || [];
+            
+            if (evidence.length === 0) {
+                evidenceContainer.innerHTML = '<small class="text-muted">No evidence uploaded</small>';
+                return;
+            }
+
+            evidenceContainer.innerHTML = evidence.map((item, index) => `
+                <div class="d-flex align-items-center justify-content-between bg-light p-2 rounded mb-1">
+                    <div class="flex-grow-1">
+                        <small class="text-primary fw-bold">${item.name}</small>
+                        <br>
+                        <small class="text-muted">${formatFileSize(item.size)} • ${new Date(item.uploadDate).toLocaleDateString()}</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="downloadEvidence(${itemId}, ${index})" title="Download">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeEvidence(${itemId}, ${index})" title="Remove">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadEvidenceForQuestion(itemId) {
+            displayEvidenceForQuestion(itemId);
+        }
+
+        function downloadEvidence(itemId, evidenceIndex) {
+            const evidence = assessmentEvidence[itemId][evidenceIndex];
+            if (!evidence) return;
+
+            const link = document.createElement('a');
+            link.href = evidence.data;
+            link.download = evidence.name;
+            link.click();
+        }
+
+        function removeEvidence(itemId, evidenceIndex) {
+            if (confirm('Are you sure you want to remove this evidence file?')) {
+                assessmentEvidence[itemId].splice(evidenceIndex, 1);
+                if (assessmentEvidence[itemId].length === 0) {
+                    delete assessmentEvidence[itemId];
+                }
+                saveEvidence(currentFramework, assessmentEvidence);
+                displayEvidenceForQuestion(itemId);
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Start New Assessment Function
+        function startNewAssessment(frameworkCode) {
+            const framework = window.assessmentData.frameworks.find(f => f.code === frameworkCode);
+            
+            const confirmMessage = `Are you sure you want to start a new assessment for ${framework.name}?\n\nThis will:\n• Clear all current responses\n• Remove all uploaded evidence\n• Reset progress to 0%\n\nThis action cannot be undone.`;
+            
+            if (confirm(confirmMessage)) {
+                // Clear saved data (user-specific)
+                const userPrefix = getUserPrefix();
+                localStorage.removeItem(`${userPrefix}assessment_${frameworkCode}`);
+                localStorage.removeItem(`${userPrefix}evidence_${frameworkCode}`);
+                
+                // Reset global variables
+                assessmentResponses = {};
+                assessmentEvidence = {};
+                
+                // Refresh dashboard to show updated progress
+                showDashboard();
+                
+                // Show success message
+                setTimeout(() => {
+                    alert(`New assessment started for ${framework.name}!\n\nYou can now begin the assessment with a clean slate.`);
+                }, 100);
+            }
+        }
+
+        // Evidence Storage Functions
+        function saveEvidence(frameworkCode, evidence) {
+            if (!currentUser) return; // Don't save if not logged in
+            try {
+                const userPrefix = getUserPrefix();
+                localStorage.setItem(`${userPrefix}evidence_${frameworkCode}`, JSON.stringify(evidence));
+            } catch (e) {
+                console.warn('Evidence storage full. Some files may not be saved.', e);
+                alert('Browser storage is full. Please clear some data or use smaller files.');
+            }
+        }
+
+        function getSavedEvidence(frameworkCode) {
+            if (!currentUser) return null; // Don't load if not logged in
+            const userPrefix = getUserPrefix();
+            const saved = localStorage.getItem(`${userPrefix}evidence_${frameworkCode}`);
+            return saved ? JSON.parse(saved) : null;
+        }
+
+        // === NEW FUNCTIONALITY ===
+        
+        // Save Assessment Function - Enhanced with User Context
+        function saveAssessment() {
+            if (!currentFramework) {
+                alert('No active assessment to save.');
+                return;
+            }
+
+            const framework = window.assessmentData.frameworks.find(f => f.code === currentFramework);
+            
+            // Get responses from current session OR localStorage
+            let responses = assessmentResponses;
+            if (!responses || Object.keys(responses).length === 0) {
+                responses = getSavedProgress(currentFramework);
+            }
+            
+            // Get evidence from current session OR localStorage
+            let evidence = assessmentEvidence;
+            if (!evidence || Object.keys(evidence).length === 0) {
+                evidence = getSavedEvidence(currentFramework);
+            }
+            
+            if (!responses || Object.keys(responses).length === 0) {
+                alert('No assessment data to save. Please complete some questions first.');
+                return;
+            }
+
+            console.log('Saving assessment for:', framework.name, 'with', Object.keys(responses).length, 'responses');
+
+            // Create a comprehensive save object with user context
+            const saveData = {
+                framework: framework.name,
+                frameworkCode: currentFramework,
+                completedDate: new Date().toISOString(),
+                responses: responses,
+                evidence: evidence || {},
+                summary: calculateAssessmentSummary(currentFramework),
+                totalQuestions: window.assessmentHelpers.getItemsByFramework(currentFramework).length,
+                answeredQuestions: Object.keys(responses).length,
+                user: currentUser ? {
+                    username: currentUser.username,
+                    name: currentUser.name,
+                    role: currentUser.role
+                } : null
+            };
+
+            // Save to localStorage with user-specific key
+            const userPrefix = getUserPrefix();
+            const saveKey = `${userPrefix}saved_assessment_${currentFramework}_${Date.now()}`;
+            localStorage.setItem(saveKey, JSON.stringify(saveData));
+            
+            // Also update the current progress to ensure consistency
+            saveProgress(currentFramework, responses);
+            if (evidence) {
+                saveEvidence(currentFramework, evidence);
+            }
+            
+            const completionPercent = Math.round((Object.keys(responses).length / saveData.totalQuestions) * 100);
+            
+            alert(`✅ Assessment Saved Successfully!\n\nUser: ${currentUser.name}\nFramework: ${framework.name}\nQuestions Answered: ${Object.keys(responses).length} of ${saveData.totalQuestions}\nCompletion: ${completionPercent}%\nSaved: ${new Date().toLocaleString()}\n\nYou can now export to CSV or view results.`);
+        }
+
+        // Export to CSV Function - Enhanced to work after saving
+        function exportToCSV() {
+            if (!currentFramework) {
+                alert('No active assessment to export.');
+                return;
+            }
+
+            const framework = window.assessmentData.frameworks.find(f => f.code === currentFramework);
+            const items = window.assessmentHelpers.getItemsByFramework(currentFramework);
+            
+            // Get responses from current session OR from localStorage
+            let responses = assessmentResponses;
+            if (!responses || Object.keys(responses).length === 0) {
+                responses = getSavedProgress(currentFramework);
+            }
+            
+            // Get evidence from current session OR from localStorage  
+            let evidence = assessmentEvidence;
+            if (!evidence || Object.keys(evidence).length === 0) {
+                evidence = getSavedEvidence(currentFramework);
+            }
+            
+            if (!responses || Object.keys(responses).length === 0) {
+                alert('No assessment data to export. Please complete some questions first.');
+                return;
+            }
+
+            console.log('Exporting CSV for:', framework.name, 'with', Object.keys(responses).length, 'responses');
+
+            // Create CSV content with BOM for proper Excel encoding
+            let csvContent = "\uFEFF"; // BOM for UTF-8
+            csvContent += "Framework,Question ID,Section,Question Text,Help Text,User Response,Evidence Files,Evidence Count,Date Answered\n";
+            
+            items.forEach((item, index) => {
+                const response = responses[item.id] || 'Not Answered';
+                const itemEvidence = evidence && evidence[item.id] ? evidence[item.id] : [];
+                const evidenceFiles = itemEvidence.map(e => e.name).join('; ');
+                const evidenceCount = itemEvidence.length;
+                const dateAnswered = response !== 'Not Answered' ? new Date().toLocaleDateString() : '';
+                
+                // Escape commas and quotes in text for CSV format
+                const frameworkName = `"${framework.name.replace(/"/g, '""')}"`;
+                const sectionName = `"${(item.section || 'General').replace(/"/g, '""')}"`;
+                const questionText = `"${item.item_text.replace(/"/g, '""')}"`;
+                const helpText = `"${(item.help_text || '').replace(/"/g, '""')}"`;
+                const evidenceText = `"${evidenceFiles.replace(/"/g, '""')}"`;
+                
+                csvContent += `${frameworkName},${item.id},${sectionName},${questionText},${helpText},${response},${evidenceText},${evidenceCount},${dateAnswered}\n`;
+            });
+
+            // Add comprehensive summary information
+            const summary = calculateAssessmentSummary(currentFramework);
+            if (summary) {
+                csvContent += "\n\nASSESSMENT SUMMARY\n";
+                csvContent += `Framework,"${framework.name}"\n`;
+                csvContent += `Total Questions,${items.length}\n`;
+                csvContent += `Answered Questions,${Object.keys(responses).length}\n`;
+                csvContent += `Completion Percentage,${Math.round((Object.keys(responses).length / items.length) * 100)}%\n`;
+                csvContent += `Compliant (Yes),${summary.compliant}\n`;
+                csvContent += `Partially Compliant,${summary.partial}\n`;
+                csvContent += `Non-Compliant (No),${summary.nonCompliant}\n`;
+                csvContent += `Not Applicable,${summary.notApplicable}\n`;
+                csvContent += `Overall Compliance Score,${summary.overallCompliance}%\n`;
+                csvContent += `Assessment Export Date,${new Date().toLocaleString()}\n`;
+                csvContent += `Assessment Export Time,${new Date().toISOString()}\n`;
+            }
+
+            // Create and download CSV file
+            try {
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                
+                // Create descriptive filename
+                const safeFrameworkName = framework.name.replace(/[^a-zA-Z0-9]/g, '_');
+                const dateStr = new Date().toISOString().split('T')[0];
+                const timeStr = new Date().toTimeString().split(' ')[0].replace(/:/g, '-');
+                link.download = `${safeFrameworkName}_Assessment_${dateStr}_${timeStr}.csv`;
+                
+                // Trigger download
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+                
+                alert(`✅ Assessment results exported successfully!\n\nFile: ${link.download}\n\nTotal Questions: ${items.length}\nAnswered: ${Object.keys(responses).length}\nCompliance Score: ${summary ? summary.overallCompliance : 'N/A'}%`);
+                
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error exporting CSV. Please try again.');
+            }
+        }
+
+        // Calculate Assessment Summary - Enhanced
+        function calculateAssessmentSummary(frameworkCode) {
+            // Get responses from current session OR localStorage
+            let responses = assessmentResponses;
+            if (!responses || Object.keys(responses).length === 0) {
+                responses = getSavedProgress(frameworkCode);
+            }
+            
+            if (!responses || Object.keys(responses).length === 0) {
+                return {
+                    compliant: 0,
+                    partial: 0,
+                    nonCompliant: 0,
+                    notApplicable: 0,
+                    total: 0,
+                    overallCompliance: 0
+                };
+            }
+
+            const summary = {
+                compliant: 0,
+                partial: 0,
+                nonCompliant: 0,
+                notApplicable: 0,
+                total: Object.keys(responses).length
+            };
+
+            Object.values(responses).forEach(response => {
+                switch(response) {
+                    case 'yes': summary.compliant++; break;
+                    case 'partial': summary.partial++; break;
+                    case 'no': summary.nonCompliant++; break;
+                    case 'not-applicable': summary.notApplicable++; break;
+                }
+            });
+
+            // Calculate compliance percentage (excluding not applicable)
+            const applicableTotal = summary.total - summary.notApplicable;
+            summary.overallCompliance = applicableTotal > 0 ? 
+                Math.round(((summary.compliant + (summary.partial * 0.5)) / applicableTotal) * 100) : 0;
+
+            return summary;
+        }
+
+        // Data Catalogue Upload Handler
+        function handleDataCatalogueUpload(fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let data;
+                    const fileName = file.name.toLowerCase();
+                    
+                    if (fileName.endsWith('.json')) {
+                        data = JSON.parse(e.target.result);
+                    } else if (fileName.endsWith('.csv')) {
+                        data = parseCSV(e.target.result);
+                    } else {
+                        alert('Please upload a CSV or JSON file. Excel files require manual conversion.');
+                        return;
+                    }
+
+                    analyzeDataCatalogue(data);
+                } catch (error) {
+                    alert('Error parsing file: ' + error.message);
+                }
+            };
+
+            if (file.name.toLowerCase().endsWith('.json')) {
+                reader.readAsText(file);
+            } else {
+                reader.readAsText(file);
+            }
+        }
+
+        // Simple CSV Parser
+        function parseCSV(csvText) {
+            const lines = csvText.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim().replace(/"/g, ''));
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header] = values[index] || '';
+                });
+                data.push(row);
+            }
+
+            return data;
+        }
+
+        // Analyze Data Catalogue and Recommend Frameworks
+        function analyzeDataCatalogue(data) {
+            const results = document.getElementById('dataCatalogueResults');
+            results.classList.remove('hidden');
+
+            // Framework recommendation logic based on data characteristics
+            const recommendations = [];
+            const dataCharacteristics = analyzeDataCharacteristics(data);
+
+            // Check each framework's applicability
+            window.assessmentData.frameworks.forEach(framework => {
+                const relevanceScore = calculateFrameworkRelevance(framework, dataCharacteristics);
+                if (relevanceScore > 0) {
+                    recommendations.push({
+                        framework: framework,
+                        score: relevanceScore,
+                        reasons: getRecommendationReasons(framework, dataCharacteristics)
+                    });
+                }
+            });
+
+            // Sort by relevance score
+            recommendations.sort((a, b) => b.score - a.score);
+
+            // Display results
+            displayDataCatalogueResults(dataCharacteristics, recommendations);
+        }
+
+        // Analyze Data Characteristics
+        function analyzeDataCharacteristics(data) {
+            const characteristics = {
+                hasPersonalData: false,
+                hasHealthData: false,
+                hasFinancialData: false,
+                hasCriticalInfrastructure: false,
+                hasAIData: false,
+                regions: new Set(),
+                classifications: new Set(),
+                dataTypes: new Set(),
+                recordCount: Array.isArray(data) ? data.length : 0
+            };
+
+            if (!Array.isArray(data)) data = [data];
+
+            data.forEach(record => {
+                // Analyze text content for data types
+                const recordText = JSON.stringify(record).toLowerCase();
+                
+                // Check for personal data indicators
+                if (recordText.includes('personal') || recordText.includes('pii') || recordText.includes('identity') || 
+                    recordText.includes('name') || recordText.includes('email') || recordText.includes('phone')) {
+                    characteristics.hasPersonalData = true;
+                }
+
+                // Check for health data indicators
+                if (recordText.includes('health') || recordText.includes('medical') || recordText.includes('hipaa') ||
+                    recordText.includes('patient') || recordText.includes('clinical')) {
+                    characteristics.hasHealthData = true;
+                }
+
+                // Check for financial data indicators
+                if (recordText.includes('financial') || recordText.includes('payment') || recordText.includes('bank') ||
+                    recordText.includes('credit') || recordText.includes('transaction')) {
+                    characteristics.hasFinancialData = true;
+                }
+
+                // Check for AI/ML data indicators
+                if (recordText.includes('ai') || recordText.includes('ml') || recordText.includes('model') ||
+                    recordText.includes('training') || recordText.includes('algorithm')) {
+                    characteristics.hasAIData = true;
+                }
+
+                // Extract regions
+                Object.values(record).forEach(value => {
+                    if (typeof value === 'string') {
+                        const v = value.toLowerCase();
+                        if (v.includes('eu') || v.includes('europe')) characteristics.regions.add('EU');
+                        if (v.includes('us') || v.includes('america') || v.includes('usa')) characteristics.regions.add('US');
+                        if (v.includes('california') || v.includes('ca')) characteristics.regions.add('California');
+                        if (v.includes('texas') || v.includes('tx')) characteristics.regions.add('Texas');
+                        if (v.includes('colorado') || v.includes('co')) characteristics.regions.add('Colorado');
+                        if (v.includes('canada')) characteristics.regions.add('Canada');
+                    }
+                });
+
+                // Extract classifications
+                Object.values(record).forEach(value => {
+                    if (typeof value === 'string') {
+                        const v = value.toLowerCase();
+                        if (v.includes('confidential')) characteristics.classifications.add('Confidential');
+                        if (v.includes('sensitive')) characteristics.classifications.add('Sensitive');
+                        if (v.includes('public')) characteristics.classifications.add('Public');
+                        if (v.includes('restricted')) characteristics.classifications.add('Restricted');
+                    }
+                });
+            });
+
+            return characteristics;
+        }
+
+        // Calculate Framework Relevance Score
+        function calculateFrameworkRelevance(framework, characteristics) {
+            let score = 0;
+            const code = framework.code.toLowerCase();
+            const name = framework.name.toLowerCase();
+
+            // GDPR relevance
+            if ((code.includes('gdpr') || name.includes('gdpr')) && characteristics.hasPersonalData) {
+                score += characteristics.regions.has('EU') ? 90 : 70;
+            }
+
+            // HIPAA relevance
+            if ((code.includes('hipaa') || name.includes('hipaa')) && characteristics.hasHealthData) {
+                score += characteristics.regions.has('US') ? 90 : 60;
+            }
+
+            // AI frameworks relevance
+            if ((code.includes('ai') || name.includes('ai') || name.includes('artificial intelligence')) && characteristics.hasAIData) {
+                score += 80;
+            }
+
+            // Regional AI laws
+            if (name.includes('california') && characteristics.regions.has('California')) score += 85;
+            if (name.includes('texas') && characteristics.regions.has('Texas')) score += 85;
+            if (name.includes('colorado') && characteristics.regions.has('Colorado')) score += 85;
+
+            // ISO/Security frameworks for sensitive data
+            if ((code.includes('iso') || code.includes('security')) && 
+                (characteristics.classifications.has('Confidential') || characteristics.classifications.has('Sensitive'))) {
+                score += 60;
+            }
+
+            // General compliance frameworks
+            if (characteristics.hasPersonalData || characteristics.hasFinancialData) {
+                if (code.includes('cra') || name.includes('cyber')) score += 50;
+                if (code.includes('sox') || name.includes('sarbanes')) score += characteristics.hasFinancialData ? 70 : 0;
+            }
+
+            return score;
+        }
+
+        // Get Recommendation Reasons
+        function getRecommendationReasons(framework, characteristics) {
+            const reasons = [];
+            const code = framework.code.toLowerCase();
+            const name = framework.name.toLowerCase();
+
+            if (characteristics.hasPersonalData) {
+                if (code.includes('gdpr')) reasons.push('Personal data detected - GDPR compliance required');
+                if (code.includes('cra')) reasons.push('Personal data requires security controls');
+            }
+
+            if (characteristics.hasHealthData && code.includes('hipaa')) {
+                reasons.push('Health data identified - HIPAA compliance mandatory');
+            }
+
+            if (characteristics.hasAIData) {
+                if (name.includes('ai') || code.includes('ai')) {
+                    reasons.push('AI/ML data detected - AI governance framework applicable');
+                }
+            }
+
+            characteristics.regions.forEach(region => {
+                if (name.includes(region.toLowerCase())) {
+                    reasons.push(`Data located in ${region} - regional compliance required`);
+                }
+            });
+
+            characteristics.classifications.forEach(classification => {
+                if (classification === 'Confidential' || classification === 'Sensitive') {
+                    reasons.push(`${classification} data classification requires enhanced controls`);
+                }
+            });
+
+            return reasons;
+        }
+
+        // Display Data Catalogue Results
+        function displayDataCatalogueResults(characteristics, recommendations) {
+            const resultsDiv = document.getElementById('dataCatalogueResults');
+            
+            let html = `
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-check-circle me-2"></i>Data Catalogue Analysis Complete</h6>
+                    <p class="mb-0">Analyzed ${characteristics.recordCount} data records and identified key compliance requirements.</p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Data Characteristics</h6>
+                        <ul class="list-unstyled">
+                            ${characteristics.hasPersonalData ? '<li><i class="fas fa-user text-warning me-2"></i>Personal Data Detected</li>' : ''}
+                            ${characteristics.hasHealthData ? '<li><i class="fas fa-heartbeat text-danger me-2"></i>Health Data Detected</li>' : ''}
+                            ${characteristics.hasFinancialData ? '<li><i class="fas fa-dollar-sign text-success me-2"></i>Financial Data Detected</li>' : ''}
+                            ${characteristics.hasAIData ? '<li><i class="fas fa-robot text-info me-2"></i>AI/ML Data Detected</li>' : ''}
+                            ${characteristics.regions.size > 0 ? `<li><i class="fas fa-globe text-primary me-2"></i>Regions: ${Array.from(characteristics.regions).join(', ')}</li>` : ''}
+                            ${characteristics.classifications.size > 0 ? `<li><i class="fas fa-shield-alt text-secondary me-2"></i>Classifications: ${Array.from(characteristics.classifications).join(', ')}</li>` : ''}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Recommended Frameworks</h6>
+                        ${recommendations.slice(0, 5).map(rec => `
+                            <div class="border-start border-3 border-primary ps-3 mb-2">
+                                <div class="fw-bold">${rec.framework.name}</div>
+                                <small class="text-muted">Relevance: ${rec.score}%</small>
+                                <div class="mt-1">
+                                    ${rec.reasons.slice(0, 2).map(reason => `<small class="d-block text-muted">• ${reason}</small>`).join('')}
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary mt-1" onclick="startAssessment('${rec.framework.code}')">
+                                    Start Assessment
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Show Data Catalogue Template
+        function showDataCatalogueTemplate() {
+            const template = [
+                {
+                    data_name: "Customer Database",
+                    data_description: "Customer personal information including names, emails, addresses",
+                    data_classification: "Confidential",
+                    region: "US, EU",
+                    data_type: "Personal Data",
+                    retention_period: "7 years",
+                    access_level: "Restricted"
+                },
+                {
+                    data_name: "AI Training Dataset",
+                    data_description: "Machine learning training data for recommendation engine",
+                    data_classification: "Sensitive", 
+                    region: "California",
+                    data_type: "AI/ML Data",
+                    retention_period: "5 years",
+                    access_level: "Controlled"
+                }
+            ];
+
+            const csvContent = "data_name,data_description,data_classification,region,data_type,retention_period,access_level\n" +
+                template.map(row => Object.values(row).map(v => `"${v}"`).join(',')).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'data_catalogue_template.csv';
+            link.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+    </script>
+</body>
+</html>
